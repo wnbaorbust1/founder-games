@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls /Users/wnbaorbust/Desktop/founder-games/*.ts)",
+      "Bash(npx tsc:*)",
+      "Bash(npm run:*)",
+      "Bash(supabase --version)",
+      "Bash(curl:*)",
+      "Bash(npm_config_cache=/tmp/npm-cache npm install @supabase/ssr)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(d.get\\('custom_domain'\\) or 'no custom domain'\\)\")",
+      "Read(//private/tmp/**)",
+      "Bash(npm_config_cache=/tmp/npm-cache npm install pg --save)",
+      "Bash(pbcopy)",
+      "Bash(gh auth:*)"
+    ]
+  }
+}
