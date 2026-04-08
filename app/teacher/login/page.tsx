@@ -30,29 +30,16 @@ export default function TeacherLoginPage() {
     const mail = email.trim().toLowerCase()
 
     try {
-      // 1. Validate class code exists in districts
-      const { data: district } = await supabase
-        .from('districts')
-        .select('id, teacher_id')
-        .eq('class_code', code)
-        .maybeSingle()
-
-      if (!district) {
-        setError('Class code not found. Check with your administrator.')
-        setLoading(false)
-        return
-      }
-
       const password = derivePassword(code, mail)
 
-      // 2. Try signing in first
+      // 1. Try signing in first (returning teacher)
       const { error: signInErr } = await supabase.auth.signInWithPassword({
         email: mail,
         password,
       })
 
       if (signInErr) {
-        // 3. If sign-in fails, try sign-up (first time)
+        // 2. First time — sign up
         const { data: signUp, error: signUpErr } = await supabase.auth.signUp({
           email: mail,
           password,
@@ -65,14 +52,31 @@ export default function TeacherLoginPage() {
           return
         }
 
-        // 4. Upsert teacher record
         if (signUp.user) {
+          const teacherId = signUp.user.id
+
+          // 3. Upsert teacher record
           await supabase.from('teachers').upsert({
-            id: signUp.user.id,
+            id: teacherId,
             name: name.trim(),
             email: mail,
             class_code: code,
           }, { onConflict: 'email' })
+
+          // 4. Create district if code doesn't exist yet
+          const { data: existing } = await supabase
+            .from('districts')
+            .select('id')
+            .eq('class_code', code)
+            .maybeSingle()
+
+          if (!existing) {
+            await supabase.from('districts').insert({
+              name: `${name.trim()}'s Class`,
+              class_code: code,
+              teacher_id: teacherId,
+            })
+          }
         }
       }
 
@@ -186,7 +190,7 @@ export default function TeacherLoginPage() {
                 onBlur={(e) => (e.currentTarget.style.borderColor = '#E8E4F0')}
               />
               <p className="text-xs mt-1" style={{ color: '#4A4A6A' }}>
-                The code assigned by your district administrator.
+                Choose a code for your class (e.g. SMITH2025). Students will use this to join.
               </p>
             </div>
 
